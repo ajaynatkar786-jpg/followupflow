@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FollowUpFlow</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f4f6fb;
+  color: #172033;
+}
+
+header {
+  background: #fff;
+  padding: 22px 6%;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+header h1 {
+  color: #4f46e5;
+  font-size: 25px;
+}
+
+header p {
+  color: #64748b;
+  margin-top: 5px;
+}
+
+main {
+  max-width: 1150px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.card, .panel {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.card p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.card h2 {
+  margin-top: 12px;
+  font-size: 30px;
+}
+
+.panel {
+  margin-bottom: 20px;
+}
+
+.panel h2 {
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+
+form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dbe1ea;
+  border-radius: 7px;
+  font-size: 14px;
+  background: white;
+}
+
+textarea {
+  grid-column: 1 / -1;
+  resize: vertical;
+}
+
+button {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #4f46e5;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  opacity: .88;
+}
+
+form button {
+  grid-column: 1 / -1;
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.filters input {
+  flex: 1;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th, td {
+  padding: 14px 10px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 13px;
+}
+
+th {
+  color: #64748b;
+}
+
+.status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.done {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.small-btn {
+  padding: 7px 9px;
+  font-size: 12px;
+  margin: 2px;
+}
+
+.delete {
+  background: #dc2626;
+}
+
+.empty {
+  color: #94a3b8;
+  padding: 25px;
+  text-align: center;
+}
+
+@media(max-width:700px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  form {
+    grid-template-columns: 1fr;
+  }
+  textarea, form button {
+    grid-column: 1;
+  }
+  .filters {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>FollowUpFlow.</h1>
+  <p>Never lose a potential customer again.</p>
+</header>
+
+<main>
+
+<section class="stats">
+  <div class="card">
+    <p>Total Leads</p>
+    <h2 id="total">0</h2>
+  </div>
+  <div class="card">
+    <p>Follow-ups Today</p>
+    <h2 id="today">0</h2>
+  </div>
+  <div class="card">
+    <p>Converted</p>
+    <h2 id="converted">0</h2>
+  </div>
+  <div class="card">
+    <p>Overdue</p>
+    <h2 id="overdue">0</h2>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>+ Add New Customer</h2>
+
+  <form id="leadForm">
+    <input id="name" placeholder="Customer name" required>
+    <input id="phone" placeholder="Phone number" required>
+    <input id="interest" placeholder="Interested in..." required>
+
+    <input id="date" type="date" required>
+
+    <textarea id="notes" placeholder="Customer notes (optional)" rows="3"></textarea>
+
+    <button type="submit">Add Customer</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Customer Management</h2>
+
+  <div class="filters">
+    <input id="search" placeholder="Search customers...">
+
+    <select id="filter">
+      <option value="All">All Leads</option>
+      <option value="New">New</option>
+      <option value="Contacted">Contacted</option>
+      <option value="Interested">Interested</option>
+      <option value="Converted">Converted</option>
+      <option value="Lost">Lost</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Interest</th>
+          <th>Follow-up</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="customerList"></tbody>
+    </table>
+  </div>
+  <p id="empty" class="empty">No customers yet. Add your first customer!</p>
+</section>
+
+</main>
+
+<script>
+let leads = JSON.parse(
+  localStorage.getItem("followup_leads") || "[]"
+);
+
+const form = document.getElementById("leadForm");
+
+function save() {
+  localStorage.setItem(
+    "followup_leads",
+    JSON.stringify(leads)
+  );
+  render();
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const lead = {
+    id: Date.now().toString(),
+    name: document.getElementById("name").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    interest: document.getElementById("interest").value.trim(),
+    date: document.getElementById("date").value,
+    notes: document.getElementById("notes").value.trim(),
+    status: "New"
+  };
+
+  leads.push(lead);
+  save();
+  form.reset();
+});
+
+function updateStatus(id, status) {
+  leads = leads.map(lead =>
+    lead.id === id ? {...lead, status} : lead
+  );
+  save();
+}
+
+function deleteLead(id) {
+  if (!confirm("Delete this customer?")) return;
+
+  leads = leads.filter(lead => lead.id !== id);
+  save();
+}
+
+function completeFollowUp(id) {
+  const lead = leads.find(item => item.id === id);
+  if (!lead) return;
+
+  lead.status = "Contacted";
+  lead.date = "";
+  save();
+}
+
+function render() {
+  const today = new Date().toLocaleDateString("en-CA");
+
+  document.getElementById("total").textContent = leads.length;
+
+  document.getElementById("today").textContent =
+    leads.filter(l => l.date === today).length;
+
+  document.getElementById("converted").textContent =
+    leads.filter(l => l.status === "Converted").length;
+
+  document.getElementById("overdue").textContent =
+    leads.filter(l => l.date && l.date < today).length;
+
+  const query = document.getElementById("search").value.toLowerCase();
+  const filter = document.getElementById("filter").value;
+
+  const filtered = leads.filter(l => {
+    const matchesSearch =
+      l.name.toLowerCase().includes(query) ||
+      l.phone.includes(query);
+
+    const matchesFilter =
+      filter === "All" || l.status === filter;
+
+    return matchesSearch && matchesFilter;
+  });
+
+  const tbody = document.getElementById("customerList");
+
+  tbody.innerHTML = filtered.map(l => `
+    <tr>
+      <td>${escapeHTML(l.name)}</td>
+      <td>${escapeHTML(l.phone)}</td>
+      <td>${escapeHTML(l.interest)}</td>
+      <td>${escapeHTML(l.date || "Not scheduled")}</td>
+      <td>
+        <select onchange="updateStatus('${l.id}', this.value)">
+          ${["New","Contacted","Interested","Converted","Lost"]
+            .map(s => `<option value="${s}" ${l.status === s ? "selected" : ""}>${s}</option>`)
+            .join("")}
+        </select>
+      </td>
+      <td>
+        ${l.date ? `<button class="small-btn done" onclick="completeFollowUp('${l.id}')">Done</button>` : ""}
+        <button class="small-btn delete" onclick="deleteLead('${l.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join("");
+
+  document.getElementById("empty").style.display =
+    filtered.length ? "none" : "block";
+}
+
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("filter").addEventListener("change", render);
+
+render();
+</script>
+
+</body>
+</html>
